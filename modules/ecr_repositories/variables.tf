@@ -20,6 +20,12 @@ variable "lifecycle_policy_max_images" {
   default     = 10
 }
 
+variable "image_tag_mutability" {
+  description = "Tag mutability for the repositories: MUTABLE or IMMUTABLE."
+  type        = string
+  default     = "MUTABLE"
+}
+
 variable "tags" {
   description = "Tags applied to supported resources."
   type        = map(string)

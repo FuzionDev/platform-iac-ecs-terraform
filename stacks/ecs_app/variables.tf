@@ -319,3 +319,26 @@ variable "waf" {
     enabled = false
   }
 }
+
+variable "enable_flow_logs" {
+  description = "Send VPC flow logs to CloudWatch Logs. Null means on in prod, off elsewhere."
+  type        = bool
+  default     = null
+}
+
+variable "flow_logs_retention_days" {
+  description = "Days to keep VPC flow logs in CloudWatch."
+  type        = number
+  default     = 30
+}
+
+variable "ecr_image_tag_mutability" {
+  description = "ECR tag mutability: MUTABLE or IMMUTABLE. Null means IMMUTABLE in prod, MUTABLE elsewhere."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.ecr_image_tag_mutability == null || contains(["MUTABLE", "IMMUTABLE"], coalesce(var.ecr_image_tag_mutability, "MUTABLE"))
+    error_message = "ecr_image_tag_mutability must be MUTABLE or IMMUTABLE."
+  }
+}

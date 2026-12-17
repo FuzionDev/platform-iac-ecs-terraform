@@ -15,7 +15,7 @@ resource "aws_ecr_repository" "service" {
   for_each = local.ecr_services
 
   name                 = local.repository_names[each.key]
-  image_tag_mutability = "MUTABLE"
+  image_tag_mutability = var.image_tag_mutability
   force_delete         = var.ecr_force_delete
 
   image_scanning_configuration {
