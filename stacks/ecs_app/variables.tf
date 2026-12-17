@@ -307,3 +307,15 @@ variable "database" {
     error_message = "database.subnet_type must be either private or public."
   }
 }
+
+variable "waf" {
+  description = "Optional AWS WAF on the ALB: rate limiting plus AWS managed rule groups."
+  type = object({
+    enabled    = bool
+    rate_limit = optional(number, 2000)
+    count_only = optional(bool, false)
+  })
+  default = {
+    enabled = false
+  }
+}

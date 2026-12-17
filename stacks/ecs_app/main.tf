@@ -230,6 +230,17 @@ module "alb" {
   tags                      = local.common_tags
 }
 
+module "waf" {
+  source = "../../modules/waf"
+  count  = var.waf.enabled ? 1 : 0
+
+  name_prefix = local.name_prefix
+  alb_arn     = module.alb.arn
+  rate_limit  = var.waf.rate_limit
+  count_only  = var.waf.count_only
+  tags        = local.common_tags
+}
+
 module "services" {
   source = "../../modules/ecs_services"
 

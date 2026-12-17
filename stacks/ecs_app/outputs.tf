@@ -99,3 +99,8 @@ output "application_base_url" {
   description = "Public application origin. Defaults to the ALB origin when public_base_url is unset."
   value       = local.public_origin
 }
+
+output "waf_web_acl_arn" {
+  description = "WAF web ACL ARN when WAF is enabled."
+  value       = try(module.waf[0].web_acl_arn, null)
+}

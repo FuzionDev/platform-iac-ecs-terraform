@@ -27,3 +27,8 @@ output "https_listener_arn" {
   description = "HTTPS listener ARN when enabled."
   value       = try(aws_lb_listener.https[0].arn, null)
 }
+
+output "arn" {
+  description = "ALB ARN."
+  value       = aws_lb.this.arn
+}
