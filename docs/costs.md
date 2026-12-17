@@ -11,6 +11,7 @@ Approximate us-east-1 on-demand prices, checked December 2026, before traffic an
 | Public IPv4 addresses | $0.005 per hour each | ~$11 | ~$15 |
 | WAF | $5 per web ACL + $1 per rule + $0.60 per million requests | off | ~$10 |
 | Secrets Manager, logs, ECR | $0.40 per secret, $0.50 per GB logs | ~$5 | ~$10 |
+| VPC flow logs (on in prod) | $0.50 per GB ingested, $0.03 per GB stored | off | ~$2 to $5 |
 | **Total** | | **~$105** | **~$155 to $190** |
 
 ## Ways to spend less

@@ -8,7 +8,7 @@ This is the plain Terraform edition: no Ruby or extra tooling, just `terraform` 
 
 ## What it creates
 
-- **Network:** VPC with public and private subnets, Internet Gateway, and a NAT gateway (one shared, or one per AZ). Or reuse an existing VPC.
+- **Network:** VPC with public and private subnets, Internet Gateway, and a NAT gateway (one shared, or one per AZ). Or reuse an existing VPC. Optional VPC flow logs to CloudWatch, on in prod.
 - **Services:** an ECS cluster and one Fargate service per entry in a `services` map (for example `website`, `frontend`, `backend`, `admin`, workers), each with its own ECR repository, task definition, IAM roles and log group.
 - **Routing:** one shared Application Load Balancer with path-based rules, optional HTTPS and Route53 records.
 - **Database (optional):** RDS Postgres, encrypted, private, with Terraform- or RDS-managed credentials. Prod defaults to Multi-AZ, deletion protection and a final snapshot.
@@ -75,6 +75,8 @@ services = {
 - With `create_ecr_repository = true` the stack creates an ECR repository and runs `<repo_url>:<image_tag>`. If you build images elsewhere, set it to `false` and provide `image_uri`.
 - Secrets can be Secrets Manager ARNs or `secret-name:<name>` references. The execution role gets read access to exactly those secrets.
 
+In prod, ECR repositories default to IMMUTABLE tags, so a pushed tag can never be overwritten. Deploy prod with unique tags (for example the git commit SHA) instead of `latest`, or set `ecr_image_tag_mutability = "MUTABLE"`.
+
 ### HTTPS and DNS
 
 ```hcl
@@ -119,9 +121,13 @@ waf = {
 }
 ```
 
+### VPC flow logs
+
+Set `enable_flow_logs = true` (on by default in prod). VPC flow logs go to the CloudWatch log group `/vpc/<name>-<env>/flow-logs` and are kept for `flow_logs_retention_days` (30 by default). They cost about $0.50 per GB ingested, usually a few dollars a month for a small app.
+
 ## CI
 
-- `.github/workflows/ci.yml` checks formatting, validates the stack and bootstrap, and runs Checkov (report-only).
+- `.github/workflows/ci.yml` checks formatting, validates the stack and bootstrap, and runs Checkov (report-only). Findings that are by design in a public web template (internet-facing load balancer, HTTP before a certificate is set, outbound access to any address) are skipped inline with `#checkov:skip` comments that give the reason.
 - `.github/workflows/deploy.yml` plans or applies one environment through a GitHub OIDC role. Set the repository variables `AWS_ROLE_TO_ASSUME` and `TF_STATE_BUCKET`, and add required reviewers to the `prod` environment.
 
 ## What it costs
