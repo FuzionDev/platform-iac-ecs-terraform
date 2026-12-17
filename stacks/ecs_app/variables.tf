@@ -271,7 +271,7 @@ variable "database_service_name" {
 }
 
 variable "database" {
-  description = "Optional RDS database shared by services."
+  description = "Optional RDS database shared by services. multi_az, deletion_protection and skip_final_snapshot default to safe values when environment is prod and to cheap values otherwise."
   type = object({
     enabled                       = bool
     engine                        = optional(string, "postgres")
@@ -285,11 +285,11 @@ variable "database" {
     storage_type                  = optional(string, "gp3")
     storage_encrypted             = optional(bool, true)
     port                          = optional(number, 5432)
-    multi_az                      = optional(bool, false)
+    multi_az                      = optional(bool)
     publicly_accessible           = optional(bool, false)
     apply_immediately             = optional(bool, false)
-    deletion_protection           = optional(bool, false)
-    skip_final_snapshot           = optional(bool, true)
+    deletion_protection           = optional(bool)
+    skip_final_snapshot           = optional(bool)
     final_snapshot_identifier     = optional(string)
     backup_retention_period       = optional(number, 7)
     create_credentials_secret     = optional(bool, true)

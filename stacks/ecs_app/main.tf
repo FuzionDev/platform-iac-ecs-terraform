@@ -22,6 +22,15 @@ locals {
     Project     = var.name
   })
 
+  is_prod = var.environment == "prod"
+
+  # Safe database defaults in prod, cheap ones elsewhere; explicit values in tfvars always win.
+  database_settings = merge(var.database, {
+    multi_az            = coalesce(var.database.multi_az, local.is_prod)
+    deletion_protection = coalesce(var.database.deletion_protection, local.is_prod)
+    skip_final_snapshot = coalesce(var.database.skip_final_snapshot, !local.is_prod)
+  })
+
   database_service_enabled        = var.database_service_name != null && contains(keys(var.services), var.database_service_name)
   app_bucket_service_enabled      = var.app_bucket_service_name != null && contains(keys(var.services), var.app_bucket_service_name)
   database_managed_secret_enabled = var.database.enabled && local.database_service_enabled && try(var.database.manage_master_user_password, false)
@@ -270,7 +279,7 @@ module "database" {
   source = "../../modules/rds_database"
 
   name_prefix               = local.name_prefix
-  database                  = var.database
+  database                  = local.database_settings
   subnet_ids                = local.database_subnet_ids
   service_security_group_id = module.services.service_security_group_id
   vpc_id                    = local.network_vpc_id
