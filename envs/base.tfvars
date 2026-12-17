@@ -1,5 +1,5 @@
-aws_region  = "us-east-1"
-name        = "platform"
+aws_region = "us-east-1"
+name       = "platform"
 
 vpc_cidr             = "10.20.0.0/16"
 availability_zones   = []
