@@ -1,0 +1,53 @@
+name: Plan or apply
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment
+        type: choice
+        options: [dev, prod]
+        default: dev
+      apply:
+        description: Apply after planning
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    # Add required reviewers to the "prod" environment in GitHub settings to gate prod applies.
+    environment: ${{ inputs.environment }}
+    env:
+      ENV: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.5"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_TO_ASSUME }}
+          role-session-name: platform-iac-ecs-terraform-${{ inputs.environment }}
+      - name: Write backend config
+        run: |
+          cat > envs/$ENV/backend.hcl <<HCL
+          bucket       = "${{ vars.TF_STATE_BUCKET }}"
+          key          = "platform-iac-ecs-terraform/$ENV/terraform.tfstate"
+          region       = "$AWS_REGION"
+          encrypt      = true
+          use_lockfile = true
+          HCL
+      - name: Plan
+        run: make plan ENV=$ENV
+      - name: Apply
+        if: inputs.apply
+        run: make apply ENV=$ENV
