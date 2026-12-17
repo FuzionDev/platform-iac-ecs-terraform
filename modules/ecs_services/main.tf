@@ -17,6 +17,7 @@ locals {
 }
 
 resource "aws_security_group" "service" {
+  #checkov:skip=CKV_AWS_382:Outbound to any address is needed for image pulls, package installs and AWS APIs.
   name        = "${var.name_prefix}-service-sg"
   description = "Allow ALB traffic to ECS services"
   vpc_id      = var.vpc_id

@@ -1,4 +1,6 @@
 resource "aws_security_group" "this" {
+  #checkov:skip=CKV_AWS_260:A public web load balancer must accept HTTP on port 80 (redirected to HTTPS once a certificate is set).
+  #checkov:skip=CKV_AWS_382:Outbound to any address is needed for image pulls, package installs and AWS APIs.
   name        = "${var.name_prefix}-alb-sg"
   description = "Allow public traffic to the application load balancer"
   vpc_id      = var.vpc_id
@@ -33,6 +35,7 @@ resource "aws_security_group" "this" {
 }
 
 resource "aws_lb" "this" {
+  #checkov:skip=CKV2_AWS_20:HTTP redirects to HTTPS whenever certificate_arn is set (http_redirect_to_https).
   name                       = "${var.name_prefix}-alb"
   internal                   = false
   load_balancer_type         = "application"
@@ -52,6 +55,9 @@ resource "aws_lb" "this" {
 }
 
 resource "aws_lb_listener" "http" {
+  #checkov:skip=CKV_AWS_2:The HTTP listener serves traffic only until a certificate is set, then redirects to HTTPS.
+  #checkov:skip=CKV_AWS_378:Same as CKV_AWS_2: plain HTTP is used only before a certificate is configured.
+  #checkov:skip=CKV_AWS_103:TLS policy does not apply to the HTTP listener; the HTTPS listener uses TLS 1.3.
   load_balancer_arn = aws_lb.this.arn
   port              = 80
   protocol          = "HTTP"
