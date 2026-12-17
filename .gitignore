@@ -1,0 +1,8 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+.DS_Store
+envs/*/backend.hcl
+!envs/*/backend.hcl.example
